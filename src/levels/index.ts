@@ -1,5 +1,6 @@
 import type { LevelDef } from '../game';
 import { compassLevel } from './compass';
+import { fleetRaceLevel } from './fleetrace';
 import { freeSail } from './freesail';
 import { giveWayLevel } from './giveway';
 import { gybingLevel } from './gybing';
@@ -9,6 +10,7 @@ import { partsLevel } from './parts';
 import { raceLevel } from './race';
 import { tackingLevel } from './tacking';
 import { tillerLevel } from './tiller';
+import { trafficLevel } from './traffic';
 import { windLevel } from './wind';
 
 export const LEVELS: LevelDef[] = [
@@ -22,6 +24,8 @@ export const LEVELS: LevelDef[] = [
   { id: 'giveway', title: 'Who gives way', blurb: 'Port, starboard and keeping clear.', icon: '🚦', make: giveWayLevel },
   { id: 'compass', title: 'Compass', blurb: 'Steer north, east, south and west.', icon: '🗺️', make: compassLevel },
   { id: 'race', title: 'Buoy race', blurb: 'Put it all together against the clock.', icon: '🏁', make: raceLevel },
+  { id: 'traffic', title: 'Busy bay', blurb: 'Collect stars and give way to other yachts.', icon: '⚓', make: trafficLevel },
+  { id: 'fleetrace', title: 'Race day', blurb: 'Race three other yachts round the buoys.', icon: '🏆', make: fleetRaceLevel },
 ];
 
 export const FREE_SAIL: LevelDef = {

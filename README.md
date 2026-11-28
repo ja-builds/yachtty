@@ -28,6 +28,8 @@ full-screen app with its own icon.
 8. **Who gives way** - tap the boat that must keep clear: port/starboard, windward, overtaking.
 9. **Compass** - steer by compass, then follow directions to hidden stars.
 10. **Buoy race** - upwind, across and downwind round three buoys against the clock.
+11. **Busy bay** - collect stars while giving way to other yachts.
+12. **Race day** - the buoy race against three computer-sailed yachts.
 
 Plus **Free sail**, open any time. Best stars are saved on the device.
 
@@ -47,6 +49,7 @@ both off.
 - `src/render.ts` - drawing the bay, boat and on-screen controls
 - `src/controls.ts` - touch, mouse and keyboard input
 - `src/levels/` - one file per level, plus free sail
+- `src/fleet.ts` - other yachts: who gives way, and the computer sailors
 - `src/intro.ts` - the animated explainers shown before each level
 - `src/audio.ts` - sound effects and spoken instructions
 - `scripts/voices.mjs` - records the spoken lines with xAI text-to-speech
