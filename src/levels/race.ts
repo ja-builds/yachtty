@@ -9,7 +9,7 @@ interface Mark extends Buoy {
   sub: string;
 }
 
-const COURSE: Mark[] = [
+export const COURSE: Mark[] = [
   {
     x: 0,
     y: 75,
@@ -33,7 +33,7 @@ const COURSE: Mark[] = [
   },
 ];
 
-function clock(seconds: number): string {
+export function clock(seconds: number): string {
   const s = Math.floor(seconds);
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }

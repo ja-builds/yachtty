@@ -78,6 +78,7 @@ const g: Game = {
   opts: { ...DEFAULTS },
   buoys: [],
   markers: [],
+  others: [],
   flag: null,
   target: null,
   time: 0,
@@ -273,6 +274,7 @@ function startLevel(def: LevelDef, explain = false): void {
   g.wind.strength = 1;
   g.buoys = [];
   g.markers = [];
+  g.others = [];
   g.flag = null;
   g.target = null;
   g.time = 0;
@@ -441,7 +443,8 @@ function camera(): Camera {
       boatScale: 2.3,
     };
   }
-  const span = 120 + (34 - 120) * viewBlend; // world units across the short side
+  const zoom = g.opts.zoom;
+  const span = 120 + (zoom - 120) * viewBlend; // world units across the short side
   return {
     x: g.boat.x,
     y: g.boat.y,
@@ -449,7 +452,7 @@ function camera(): Camera {
     ppm: short / span,
     cx: g.w / 2,
     cy: g.h * (0.5 + 0.08 * viewBlend),
-    boatScale: 1.7 - 0.7 * viewBlend,
+    boatScale: 1.7 - (zoom > 40 ? 0.4 : 0.7) * viewBlend, // a bit bigger when zoomed out
   };
 }
 
@@ -503,9 +506,10 @@ function frame(now: number): void {
       showControls: o.showControls,
       buoys: g.buoys,
       markers: g.markers,
+      others: g.others,
       flag: g.flag,
       target: g.target,
-      safeTop: g.target ? topEl.getBoundingClientRect().bottom : 0,
+      safeTop: g.target || g.others.length ? topEl.getBoundingClientRect().bottom : 0,
       starOverTarget: o.starOverTarget,
     });
     if (mode?.draw) mode.draw(g, ctx);

@@ -649,4 +649,6 @@ export const INTROS: Record<string, Slide[]> = {
   giveway: giveWay,
   compass,
   race,
+  traffic: giveWay,
+  fleetrace: race,
 };

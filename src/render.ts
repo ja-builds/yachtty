@@ -37,6 +37,14 @@ export interface Point {
   y: number;
 }
 
+/** Another yacht on the water. */
+export interface OtherBoat {
+  boat: Boat;
+  color: string; // hull trim, so boats can be told apart
+  tag: string; // words shown over it, or ''
+  alert: 'stop' | 'go' | ''; // stop = the player must give way to it; go = it is keeping clear
+}
+
 /** A star floating on the water to sail through. */
 export interface Marker extends Point {
   done: boolean;
@@ -62,6 +70,7 @@ export interface Scene {
   showControls: boolean;
   buoys: Buoy[];
   markers: Marker[];
+  others: OtherBoat[];
   flag: Point | null;
   target: Point | null; // where the edge-of-screen arrow points
   safeTop: number; // screen pixels at the top covered by the banner and hint
@@ -93,10 +102,15 @@ export function render(ctx: Ctx, s: Scene): void {
   s.buoys.forEach((b, i) => drawBuoy(ctx, b, s.time, i, b === s.target));
   drawMarkers(ctx, s);
   if (s.flag) drawFlag(ctx, s, s.flag);
+  for (const o of s.others) drawBoat(ctx, o.boat, cam.boatScale, s.time, true, o.color);
   if (s.showBoat) drawBoat(ctx, s.boat, cam.boatScale, s.time);
   ctx.restore();
 
   if (s.target) drawTargetArrow(ctx, s, s.target);
+  if (s.others.length) {
+    drawPassBehind(ctx, s);
+    drawOtherTags(ctx, s); // on top, so a warning is never hidden
+  }
 
   const ui = s.input.layout.scale;
   if (s.showWind) drawWindDial(ctx, s, 74 * ui, 74 * ui, 50 * ui);
@@ -330,7 +344,14 @@ function line(ctx: Ctx, x1: number, y1: number, x2: number, y2: number): void {
 }
 
 /** The dinghy from above. Local space: bow towards -y, starboard towards +x. */
-export function drawBoat(ctx: Ctx, b: Boat, scale: number, time: number, crew = true): void {
+export function drawBoat(
+  ctx: Ctx,
+  b: Boat,
+  scale: number,
+  time: number,
+  crew = true,
+  trim = '#e4572e',
+): void {
   ctx.save();
   ctx.translate(b.x, -b.y);
   ctx.rotate(b.heading);
@@ -366,7 +387,7 @@ export function drawBoat(ctx: Ctx, b: Boat, scale: number, time: number, crew = 
   hull();
   ctx.fillStyle = '#ffffff';
   ctx.fill();
-  ctx.strokeStyle = '#e4572e';
+  ctx.strokeStyle = trim;
   ctx.lineWidth = 0.26;
   ctx.stroke();
   ctx.save();
@@ -567,6 +588,125 @@ function drawTargetArrow(ctx: Ctx, s: Scene, target: Point): void {
   ctx.restore();
   star(ctx, 0, 0, 17 * ui);
   ctx.restore();
+}
+
+/**
+ * When the player must give way, show the safe way round: a green trail from
+ * the player's boat to a spot just behind the other yacht.
+ */
+function drawPassBehind(ctx: Ctx, s: Scene): void {
+  const ui = s.input.layout.scale;
+  for (const o of s.others) {
+    if (o.alert !== 'stop') continue;
+    const back = 3.4 * s.cam.boatScale + 5; // world units behind its middle
+    const [tx, ty] = toScreen(
+      s.cam,
+      o.boat.x - Math.sin(o.boat.heading) * back,
+      o.boat.y - Math.cos(o.boat.heading) * back,
+    );
+    const bx = s.cam.cx;
+    const by = s.cam.cy;
+    const len = Math.hypot(tx - bx, ty - by);
+    if (len < 60 * ui) continue;
+    const ang = Math.atan2(ty - by, tx - bx);
+
+    ctx.save();
+    ctx.translate(bx, by);
+    ctx.rotate(ang);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 5 * ui;
+    const gap = 30 * ui;
+    const flow = (s.time * 34 * ui) % gap;
+    for (let d = 50 * ui + flow; d < len - 24 * ui; d += gap) {
+      ctx.strokeStyle = 'rgba(70,220,130,0.9)';
+      ctx.beginPath();
+      ctx.moveTo(d - 7 * ui, -8 * ui);
+      ctx.lineTo(d, 0);
+      ctx.lineTo(d - 7 * ui, 8 * ui);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // The spot to aim for.
+    const pulse = 0.5 + 0.5 * Math.sin(s.time * 5);
+    ctx.fillStyle = `rgba(70,220,130,${0.25 + 0.2 * pulse})`;
+    ctx.strokeStyle = '#2e9e5b';
+    ctx.lineWidth = 3 * ui;
+    ctx.beginPath();
+    ctx.arc(tx, ty, (15 + 3 * pulse) * ui, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    label(ctx, 'PASS BEHIND', tx, ty + 30 * ui, 14 * ui);
+  }
+}
+
+/** The clear part of the screen: nothing is drawn over it. */
+function clearArea(s: Scene): { left: number; right: number; top: number; bottom: number } {
+  const ui = s.input.layout.scale;
+  const side = Math.min(165 * ui, s.w * 0.24);
+  return {
+    left: side,
+    right: s.w - side,
+    top: Math.max(s.safeTop, 50 * ui) + 42 * ui,
+    bottom: s.h - 130 * ui,
+  };
+}
+
+/**
+ * Words over a yacht the player is meeting, or a coloured pointer at the edge
+ * of the screen when a nearby yacht is out of view.
+ */
+function drawOtherTags(ctx: Ctx, s: Scene): void {
+  const ui = s.input.layout.scale;
+  const area = clearArea(s);
+  const colors = { stop: '#d64545', go: '#2e9e5b', '': '#ffffff' };
+  for (const o of s.others) {
+    const [x, y] = toScreen(s.cam, o.boat.x, o.boat.y);
+    const seen = x > area.left - 40 * ui && x < area.right + 40 * ui && y > area.top - 30 * ui && y < area.bottom + 40 * ui;
+    const color = colors[o.alert];
+    if (seen) {
+      if (!o.tag) continue;
+      ctx.font = `800 ${17 * ui}px ${FONT}`;
+      const wide = ctx.measureText(o.tag).width + 22 * ui;
+      const ty = y - 2.7 * s.cam.boatScale * s.cam.ppm - 22 * ui; // just clear of the bow
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.roundRect(x - wide / 2, ty - 15 * ui, wide, 30 * ui, 15 * ui);
+      ctx.fill();
+      label(ctx, o.tag, x, ty, 17 * ui, '#ffffff');
+      continue;
+    }
+    // Out of view: only point at it if it is near, or if the player is meeting it.
+    const far = Math.hypot(o.boat.x - s.cam.x, o.boat.y - s.cam.y);
+    if (!o.alert && far > 70) continue;
+    const dx = x - s.cam.cx;
+    const dy = y - s.cam.cy;
+    let t = 1;
+    if (dx > 0) t = Math.min(t, (area.right - s.cam.cx) / dx);
+    if (dx < 0) t = Math.min(t, (area.left - s.cam.cx) / dx);
+    if (dy > 0) t = Math.min(t, (area.bottom - s.cam.cy) / dy);
+    if (dy < 0) t = Math.min(t, (area.top - s.cam.cy) / dy);
+    t = Math.max(t, 0);
+    const pulse = o.alert ? 1.5 + 0.18 * Math.sin(s.time * 8) : 1; // bigger when it matters
+    ctx.save();
+    ctx.translate(s.cam.cx + dx * t, s.cam.cy + dy * t);
+    ctx.rotate(Math.atan2(dy, dx));
+    ctx.scale(pulse, pulse);
+    ctx.fillStyle = color;
+    ctx.strokeStyle = 'rgba(20,60,95,0.6)';
+    ctx.lineWidth = 2.5 * ui;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(17 * ui, 0);
+    ctx.lineTo(-11 * ui, -12 * ui);
+    ctx.lineTo(-5 * ui, 0);
+    ctx.lineTo(-11 * ui, 12 * ui);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
 }
 
 function dial(ctx: Ctx, x: number, y: number, r: number): void {

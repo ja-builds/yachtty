@@ -1,6 +1,6 @@
 import type { Sound } from './audio';
 import type { Input } from './controls';
-import type { Marker, Point } from './render';
+import type { Marker, OtherBoat, Point } from './render';
 import type { Boat, SailEvent, Wind } from './sim';
 import type { Buoy } from './world';
 
@@ -8,6 +8,7 @@ import type { Buoy } from './world';
 export interface Options {
   simulate: boolean; // run the sailing engine
   view: 'toggle' | 'fixed'; // toggle = boat/map view button; fixed = still camera at the origin
+  zoom: number; // world units across the short side in boat view; bigger sees further
   span: number; // world units across the short side in the fixed view
   bay: boolean; // beach all round, or open water
   ripples: boolean;
@@ -31,6 +32,7 @@ export interface Options {
 export const DEFAULTS: Options = {
   simulate: true,
   view: 'toggle',
+  zoom: 34,
   span: 60,
   bay: false,
   ripples: true,
@@ -62,6 +64,7 @@ export interface Game {
   opts: Options;
   buoys: Buoy[];
   markers: Marker[];
+  others: OtherBoat[]; // other yachts to draw
   flag: Point | null;
   target: Point | null;
   time: number;
