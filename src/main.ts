@@ -11,6 +11,7 @@ import {
 } from './audio';
 import { Input, computeLayout } from './controls';
 import { DEFAULTS, FIXED_CY, type Game, type LevelDef, type Mode } from './game';
+import { LOGO, SOUND_OFF, SOUND_ON, STAR } from './icons';
 import { INTROS, type Slide } from './intro';
 import { COMING_SOON, FREE_SAIL, LEVELS } from './levels';
 import { bestStars, saveStars } from './progress';
@@ -163,7 +164,7 @@ const g: Game = {
 // ------------------------------------------------------------ screens ----
 
 function starRow(n: number): string {
-  return [1, 2, 3].map((i) => `<span class="${i <= n ? '' : 'off'}">⭐</span>`).join('');
+  return [1, 2, 3].map((i) => `<span class="${i <= n ? '' : 'off'}">${STAR}</span>`).join('');
 }
 
 function nextAfter(def: LevelDef): LevelDef | null {
@@ -189,7 +190,7 @@ function showHome(): void {
   grid.textContent = '';
   const upNext = LEVELS.find((l) => bestStars(l.id) === 0);
   const total = LEVELS.reduce((n, l) => n + bestStars(l.id), 0);
-  $('totalStars').textContent = `⭐ ${total} of ${LEVELS.length * 3} stars`;
+  $('totalStars').innerHTML = `${STAR} ${total} of ${LEVELS.length * 3} stars`;
   LEVELS.forEach((def, i) => {
     const b = document.createElement('button');
     b.type = 'button';
@@ -213,7 +214,7 @@ function showHome(): void {
     const d = document.createElement('div');
     d.className = 'level soon';
     d.innerHTML =
-      `<span class="num">Level ${LEVELS.length + i + 1}</span><span class="icon">🔒</span>` +
+      `<span class="num">Level ${LEVELS.length + i + 1}</span><span class="icon"></span>` +
       `<span class="name">${title}</span><span>Coming soon</span>`;
     grid.append(d);
   });
@@ -564,8 +565,9 @@ $('introSkip').addEventListener('click', () => {
 
 // Sound on and off, from the home screen or during a level.
 function showSound(): void {
-  $('soundBtn').textContent = soundOn() ? '🔊' : '🔇';
-  $('homeSoundBtn').textContent = soundOn() ? '🔊 Sound on' : '🔇 Sound off';
+  $('soundBtn').innerHTML = soundOn() ? SOUND_ON : SOUND_OFF;
+  $('homeSoundBtn').innerHTML = soundOn() ? `${SOUND_ON} Sound on` : `${SOUND_OFF} Sound off`;
+  $('logo').innerHTML = LOGO;
 }
 for (const id of ['soundBtn', 'homeSoundBtn']) {
   $(id).addEventListener('click', (e) => {

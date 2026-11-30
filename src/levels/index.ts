@@ -1,4 +1,5 @@
 import type { LevelDef } from '../game';
+import { ICONS } from '../icons';
 import { compassLevel } from './compass';
 import { fleetRaceLevel } from './fleetrace';
 import { freeSail } from './freesail';
@@ -14,25 +15,25 @@ import { trafficLevel } from './traffic';
 import { windLevel } from './wind';
 
 export const LEVELS: LevelDef[] = [
-  { id: 'parts', title: 'Meet the boat', blurb: 'Learn the parts of a dinghy.', icon: '⛵', make: partsLevel },
-  { id: 'wind', title: 'Find the wind', blurb: 'Spot where the wind is coming from.', icon: '🚩', make: windLevel },
-  { id: 'tiller', title: 'Steer with the tiller', blurb: 'Push left to go right!', icon: '🧭', make: tillerLevel },
-  { id: 'mainsheet', title: 'The mainsheet', blurb: 'Pull in to go, let out to slow.', icon: '🪢', make: mainsheetLevel },
-  { id: 'nogo', title: 'The no-go zone', blurb: 'Close hauled, reach and run.', icon: '⛔', make: noGoLevel },
-  { id: 'tacking', title: 'Tacking', blurb: 'Zigzag up into the wind.', icon: '↩️', make: tackingLevel },
-  { id: 'gybing', title: 'Gybing', blurb: 'Turn with the wind behind. Duck!', icon: '💨', make: gybingLevel },
-  { id: 'giveway', title: 'Who gives way', blurb: 'Port, starboard and keeping clear.', icon: '🚦', make: giveWayLevel },
-  { id: 'compass', title: 'Compass', blurb: 'Steer north, east, south and west.', icon: '🗺️', make: compassLevel },
-  { id: 'race', title: 'Buoy race', blurb: 'Put it all together against the clock.', icon: '🏁', make: raceLevel },
-  { id: 'traffic', title: 'Busy bay', blurb: 'Collect stars and give way to other yachts.', icon: '⚓', make: trafficLevel },
-  { id: 'fleetrace', title: 'Race day', blurb: 'Race three other yachts round the buoys.', icon: '🏆', make: fleetRaceLevel },
+  { id: 'parts', title: 'Meet the boat', blurb: 'Learn the parts of a dinghy.', icon: ICONS.parts, make: partsLevel },
+  { id: 'wind', title: 'Find the wind', blurb: 'Spot where the wind is coming from.', icon: ICONS.wind, make: windLevel },
+  { id: 'tiller', title: 'Steer with the tiller', blurb: 'Push left to go right!', icon: ICONS.tiller, make: tillerLevel },
+  { id: 'mainsheet', title: 'The mainsheet', blurb: 'Pull in to go, let out to slow.', icon: ICONS.mainsheet, make: mainsheetLevel },
+  { id: 'nogo', title: 'The no-go zone', blurb: 'Close hauled, reach and run.', icon: ICONS.nogo, make: noGoLevel },
+  { id: 'tacking', title: 'Tacking', blurb: 'Zigzag up into the wind.', icon: ICONS.tacking, make: tackingLevel },
+  { id: 'gybing', title: 'Gybing', blurb: 'Turn with the wind behind. Duck!', icon: ICONS.gybing, make: gybingLevel },
+  { id: 'giveway', title: 'Who gives way', blurb: 'Port, starboard and keeping clear.', icon: ICONS.giveway, make: giveWayLevel },
+  { id: 'compass', title: 'Compass', blurb: 'Steer north, east, south and west.', icon: ICONS.compass, make: compassLevel },
+  { id: 'race', title: 'Buoy race', blurb: 'Put it all together against the clock.', icon: ICONS.race, make: raceLevel },
+  { id: 'traffic', title: 'Busy bay', blurb: 'Collect stars and give way to other yachts.', icon: ICONS.traffic, make: trafficLevel },
+  { id: 'fleetrace', title: 'Race day', blurb: 'Race three other yachts round the buoys.', icon: ICONS.fleetrace, make: fleetRaceLevel },
 ];
 
 export const FREE_SAIL: LevelDef = {
   id: 'free',
   title: 'Free sail',
   blurb: 'Sail around the bay and collect stars.',
-  icon: '🌊',
+  icon: ICONS.free,
   make: freeSail,
 };
 
